@@ -502,10 +502,18 @@
                         : 'text-amber-400 border-amber-800/80 bg-amber-950/60 animate-pulse';
                     const safeFilename = escapeHtml(d.filename);
                     const safeStatus = escapeHtml(d.status);
+                    const safeId = escapeHtml(d.id);
+                    const jsFilename = String(d.filename || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                     return `
-                    <div class="p-3 bg-slate-900/60 border border-white/[0.08] rounded-xl hover:border-cyan-500/40 transition-all">
-                        <div class="font-semibold text-slate-100 truncate flex items-center gap-1.5" title="${safeFilename}">
-                            <span class="text-cyan-400">📄</span> ${safeFilename}
+                    <div class="p-3 bg-slate-900/60 border border-white/[0.08] rounded-xl hover:border-cyan-500/40 transition-all group">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="font-semibold text-slate-100 truncate flex items-center gap-1.5 min-w-0" title="${safeFilename}">
+                                <span class="text-cyan-400 shrink-0">📄</span>
+                                <span class="truncate">${safeFilename}</span>
+                            </div>
+                            <button onclick="deleteDocument('${safeId}', '${jsFilename}', this)" title="Delete document" class="shrink-0 p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/60 transition-all cursor-pointer" aria-label="Delete ${safeFilename}">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
                         </div>
                         <div class="flex items-center justify-between text-slate-400 text-[11px] mt-1.5 font-mono">
                             <span>Chunks: ${d.chunk_count ?? d.page_count ?? 1}</span>
@@ -516,6 +524,36 @@
                 }).join('');
             } catch (e) {
                 list.innerHTML = `<div class="text-rose-400 text-center py-4 font-mono">Error loading documents.</div>`;
+            }
+        }
+
+        async function deleteDocument(docId, filename, btnEl) {
+            if (!confirm('Delete "' + filename + '" from the Knowledge Base and vector store?')) {
+                return;
+            }
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.classList.add('opacity-50');
+            }
+            try {
+                const res = await authFetch('/api/documents/' + encodeURIComponent(docId), {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'X-Tenant-ID': tenantId
+                    }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(data.detail || 'Delete failed');
+                }
+                await Promise.all([loadMetrics(), loadDocuments()]);
+            } catch (err) {
+                alert('Error deleting document: ' + err.message);
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.classList.remove('opacity-50');
+                }
             }
         }
 
@@ -662,7 +700,9 @@
             btn.disabled = true;
             btn.innerText = "Ingestion Underway...";
             stepper.classList.remove('hidden');
+            pBar.className = 'h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all duration-500';
             pBar.style.width = '20%';
+            pText.className = 'text-cyan-400 font-bold';
             pText.innerText = '20%';
             pPhase.innerText = '1. Parsing ' + file.name + ' (PyMuPDF)...';
 
@@ -747,10 +787,21 @@
                                     return;
                                 } else if (currentJob.status === 'failed') {
                                     clearInterval(pollInterval);
+                                    const errMsg = currentJob.error_message || 'Ingestion error';
+                                    const hint = errMsg.toLowerCase().includes('no extractable text')
+                                        ? ' (Scanned or image-only PDF: please upload a text-based PDF, TXT, or DOCX.)'
+                                        : '';
+                                    pBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
+                                    pBar.style.width = '100%';
+                                    pText.className = 'text-rose-400 font-bold';
+                                    pText.innerText = 'Failed';
+                                    pPhase.innerText = 'Ingestion stopped due to error';
                                     statusDiv.className = "text-xs mt-2 text-center text-rose-400 font-mono block";
-                                    statusDiv.innerText = "Failed: " + (currentJob.error_message || "Ingestion error");
+                                    statusDiv.innerText = "Failed: " + errMsg + hint;
                                     btn.disabled = false;
                                     btn.innerText = "Ingest & Index Vector Chunks";
+                                    loadMetrics();
+                                    loadDocuments();
                                     return;
                                 }
                             }

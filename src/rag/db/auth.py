@@ -1,4 +1,4 @@
-"""
+﻿"""
 Authentication and security utility module for RAG Intelligence Enterprise Platform.
 Implements:
 - Password hashing and verification using bcrypt
@@ -24,7 +24,7 @@ if not _raw_jwt_secret:
             "Please configure JWT_SECRET_KEY with at least 32 characters in Render Dashboard."
         )
     # Safe development/test fallback (maintains compatibility with existing test fixtures)
-    JWT_SECRET_KEY = secrets.token_urlsafe(32)
+    JWT_SECRET_KEY = os.environ.setdefault("JWT_SECRET_KEY", secrets.token_urlsafe(32))
 else:
     if ENV in ("production", "prod") and len(_raw_jwt_secret) < 32:
         raise RuntimeError(

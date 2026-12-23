@@ -1,840 +1,430 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAG Intelligence — Enterprise Platform</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        :root {
-            --bg-base: #06080E;
-            --surface-card: rgba(13, 18, 30, 0.75);
-            --surface-border: rgba(255, 255, 255, 0.08);
-            --cyan-accent: #38BDF8;
-            --emerald-pulse: #10B981;
-            --indigo-glow: #6366F1;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg-base);
-            color: #F1F5F9;
-            overflow-x: hidden;
-        }
-
-        code, pre, .font-mono {
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        /* MotionSites Obsidian Glass Panel */
-        .glass-panel {
-            background: var(--surface-card);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--surface-border);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-        }
-
-        .glass-panel-hover:hover {
-            border-color: rgba(56, 189, 248, 0.25);
-            box-shadow: 0 12px 40px -10px rgba(56, 189, 248, 0.15);
-            transition: all 0.25s ease;
-        }
-
-        /* ReactBits Shimmer & Glow Effects */
-        .shimmer-text {
-            background: linear-gradient(90deg, #F8FAFC 0%, #38BDF8 50%, #F8FAFC 100%);
-            background-size: 200% auto;
-            color: transparent;
-            -webkit-background-clip: text;
-            background-clip: text;
-            animation: shine 4s linear infinite;
-        }
-
-        @keyframes shine {
-            to { background-position: 200% center; }
-        }
-
-        /* Conduit Pulse Stepper */
-        .step-pulse {
-            position: relative;
-        }
-        .step-pulse::after {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            border-radius: 9999px;
-            border: 2px solid #38BDF8;
-            opacity: 0;
-            animation: ripple 1.8s cubic-bezier(0, 0.2, 0.8, 1) infinite;
-        }
-
-        @keyframes ripple {
-            0% { transform: scale(0.8); opacity: 0.8; }
-            100% { transform: scale(1.6); opacity: 0; }
-        }
-
-        /* Ambient Radial Stage Glow */
-        .stage-glow {
-            position: fixed;
-            top: -20%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 800px;
-            height: 450px;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(99, 102, 241, 0.05) 50%, transparent 80%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.6);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(56, 189, 248, 0.4);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAG Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] } } }
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0a0a0b; --surface: #111113; --surface-2: #18181b; --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.15); --text: #fafafa; --muted: #a1a1aa; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; margin: 0; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .panel { background: var(--surface); border: 1px solid var(--border); }
+    .btn-primary { background: #fafafa; color: #09090b; transition: background-color 150ms ease, transform 120ms ease; }
+    .btn-primary:hover:not(:disabled) { background: #e4e4e7; }
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-ghost { border: 1px solid var(--border); color: var(--muted); background: transparent; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease; }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.22); }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col relative selection:bg-cyan-500/30 selection:text-cyan-200">
-
-    <!-- Ambient Glow Background -->
-    <div class="stage-glow"></div>
-
-    <!-- Top Navigation Bar -->
-    <header class="glass-panel sticky top-0 z-40 border-b border-white/[0.08]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between relative z-10">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 via-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-[0_0_20px_rgba(56,189,248,0.4)] border border-white/20">
-                    ⚡
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-white text-base sm:text-lg tracking-tight">RAG Intelligence</h1>
-                        <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-cyan-950/80 border border-cyan-500/40 text-cyan-400 font-semibold tracking-wider">Obsidian v2</span>
-                    </div>
-                    <p class="text-[11px] text-slate-400 font-medium">Enterprise Multimodal Research Platform</p>
-                </div>
-            </div>
-            
-            <div class="flex items-center gap-3">
-                <div id="authStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono bg-rose-950/60 text-rose-400 border border-rose-800/60">
-                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                    <span id="authStatusText">Not Authenticated</span>
-                </div>
-                <button id="logoutBtn" onclick="logout()" class="hidden px-3 py-1.5 text-xs font-semibold text-rose-300 hover:text-white hover:bg-rose-950/80 rounded-lg border border-rose-800/60 transition-all cursor-pointer">
-                    Sign Out
-                </button>
-            </div>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 h-14 border-b border-white/[0.08] bg-[#0a0a0b]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-7 h-7 rounded-md bg-white text-zinc-950 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
         </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full relative z-10">
-
-        <!-- 1. LOGIN SECTION -->
-        <section id="loginSection" class="max-w-md mx-auto my-12">
-            <div class="glass-panel rounded-2xl p-8 border border-white/10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] relative overflow-hidden">
-                <div class="absolute -top-12 -right-12 w-36 h-36 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="mb-6 text-center">
-                    <h2 class="text-2xl font-bold tracking-tight text-white shimmer-text">Enterprise Portal</h2>
-                    <p class="text-xs text-slate-400 mt-1">Authenticate to access verified neural knowledge graphs.</p>
-                </div>
-
-                <div id="loginAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-mono border"></div>
-
-                <form onsubmit="handleLogin(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Email Address</label>
-                        <input type="email" id="loginEmail" required value="admin@enterprise.internal" class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-white/10 rounded-xl text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 transition-all">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Security Token / Password</label>
-                        <input type="password" id="loginPassword" required value="EnterpriseAdmin2026!" class="w-full px-3.5 py-2.5 bg-slate-900/80 border border-white/10 rounded-xl text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 transition-all">
-                    </div>
-                    <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 px-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm rounded-xl transition-all shadow-[0_0_20px_rgba(56,189,248,0.3)] cursor-pointer">
-                        Authenticate Console
-                    </button>
-                </form>
-
-                <div class="mt-6 pt-5 border-t border-white/[0.08] text-xs text-slate-400 space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-slate-500">Demo Identity:</span>
-                        <span class="text-cyan-400 font-mono text-[11px]">admin@enterprise.internal</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-slate-500">Security Context:</span>
-                        <span class="text-emerald-400 font-mono text-[11px]">default-tenant</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. DASHBOARD & RESEARCH WORKSPACE -->
-        <section id="workspaceSection" class="hidden space-y-6">
-
-            <!-- Metrics Overview Cards (ReactBits CountUp & Halo Badges) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass-panel glass-panel-hover rounded-xl p-5 relative overflow-hidden">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Indexed Documents</span>
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]"></span>
-                    </div>
-                    <div id="metricDocs" class="text-3xl font-extrabold text-white tracking-tight">0</div>
-                    <div class="text-[11px] text-emerald-400/90 mt-1.5 font-medium flex items-center gap-1">
-                        <span>●</span> Neon PostgreSQL Pooler
-                    </div>
-                </div>
-
-                <div class="glass-panel glass-panel-hover rounded-xl p-5 relative overflow-hidden">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Vector Chunks</span>
-                        <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#38BDF8]"></span>
-                    </div>
-                    <div id="metricChunks" class="text-3xl font-extrabold text-white tracking-tight">0</div>
-                    <div class="text-[11px] text-cyan-400/90 mt-1.5 font-medium flex items-center gap-1">
-                        <span>●</span> Qdrant Cloud (384-dim)
-                    </div>
-                </div>
-
-                <div class="glass-panel glass-panel-hover rounded-xl p-5 relative overflow-hidden">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Embedding Model</span>
-                        <span class="text-[10px] font-mono text-slate-400 bg-white/5 px-2 py-0.5 rounded border border-white/5">Dense</span>
-                    </div>
-                    <div class="text-base font-bold text-white truncate font-mono" title="all-MiniLM-L6-v2">all-MiniLM-L6-v2</div>
-                    <div class="text-[11px] text-slate-400 mt-1.5">Cosine Similarity Metric</div>
-                </div>
-
-                <div class="glass-panel glass-panel-hover rounded-xl p-5 relative overflow-hidden">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Active LLM Router</span>
-                        <span class="w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_#818CF8]"></span>
-                    </div>
-                    <div id="metricLLM" class="text-base font-bold text-white font-mono">Groq / Gemini</div>
-                    <div class="text-[11px] text-indigo-400/90 mt-1.5 font-medium flex items-center gap-1">
-                        <span>●</span> Auto-Failover Enabled
-                    </div>
-                </div>
-            </div>
-
-            <!-- Two Column Layout: Chat and Document Knowledge Base -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-                <!-- Chat & Query Interface -->
-                <div class="lg:col-span-2 glass-panel rounded-2xl flex flex-col h-[650px] relative overflow-hidden border border-white/10">
-                    <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between bg-slate-900/40">
-                        <div class="flex items-center gap-3">
-                            <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34D399]"></div>
-                            <div>
-                                <h3 class="font-bold text-white text-sm sm:text-base tracking-tight">AI Research Console</h3>
-                                <p class="text-[11px] text-slate-400">Hybrid Dense + BM25 Sparse Search with FlashRank Re-ranking</p>
-                            </div>
-                        </div>
-                        <span class="px-3 py-1 bg-cyan-950/80 text-cyan-300 border border-cyan-800/80 rounded-full text-[11px] font-mono font-semibold">RAG Active</span>
-                    </div>
-
-                    <!-- Chat Messages List -->
-                    <div id="chatMessages" class="flex-1 p-6 overflow-y-auto space-y-4 text-sm">
-                        <div class="flex gap-3">
-                            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-600 to-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm border border-white/10">
-                                AI
-                            </div>
-                            <div class="bg-slate-900/70 border border-white/10 rounded-2xl p-4 text-slate-200 max-w-[85%] leading-relaxed shadow-sm">
-                                Welcome! I am synchronized with your enterprise knowledge repository. Ask any question grounded in your uploaded research papers, technical manuals, or corporate data.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Chat Input Form -->
-                    <div class="p-4 border-t border-white/[0.08] bg-slate-900/60 rounded-b-2xl">
-                        <form onsubmit="submitQuestion(event)" class="flex gap-2">
-                            <input type="text" id="chatInput" placeholder="Ask a question grounded in verified documents..." class="flex-1 px-4 py-3 bg-slate-950/80 border border-white/10 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 transition-all font-normal">
-                            <button type="submit" id="chatSendBtn" class="px-5 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 shrink-0 shadow-[0_0_15px_rgba(56,189,248,0.25)] cursor-pointer">
-                                <span>Send</span>
-                                <span>→</span>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Right Column: Upload Document & Knowledge Base -->
-                <div class="space-y-6 flex flex-col">
-
-                    <!-- Direct Upload Card with Live Pipeline Stepper -->
-                    <div class="glass-panel glass-panel-hover rounded-2xl p-6 border border-white/10">
-                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/[0.08]">
-                            <h3 class="font-bold text-white text-sm flex items-center gap-2">
-                                <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                                Upload & Index Document
-                            </h3>
-                            <span class="text-[10px] font-mono font-semibold text-cyan-400 bg-cyan-950/80 border border-cyan-800/80 px-2 py-0.5 rounded">Neural Ingestion</span>
-                        </div>
-                        <p class="text-xs text-slate-400 mb-3">Upload research papers (PDF), TXT, or DOCX to chunk, embed, and synchronize into Qdrant Cloud.</p>
-                        
-                        <div class="relative">
-                            <input type="file" id="fileUploadInput" accept=".pdf,.txt,.docx,.md" class="block w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cyan-950 file:text-cyan-400 hover:file:bg-cyan-900 cursor-pointer border border-white/10 rounded-lg p-1.5 bg-slate-950/60">
-                        </div>
-
-                        <!-- Interactive Ingestion Visualizer Stepper (ReactBits / MotionSites) -->
-                        <div id="pipelineStepper" class="hidden mt-4 p-3 bg-slate-950/80 border border-white/10 rounded-xl space-y-2">
-                            <div class="flex items-center justify-between text-[11px] font-mono text-slate-300">
-                                <span id="pipelinePhaseText">1. Parsing & Chunking...</span>
-                                <span id="pipelinePercentText" class="text-cyan-400 font-bold">20%</span>
-                            </div>
-                            <!-- Conduit Bar -->
-                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                                <div id="pipelineProgressBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all duration-500 w-[20%]"></div>
-                            </div>
-                            <div class="grid grid-cols-4 text-[9px] font-mono text-center pt-1 text-slate-500">
-                                <span id="step-extract" class="text-cyan-400 font-bold">Extract</span>
-                                <span id="step-chunk" class="text-slate-400">Chunk</span>
-                                <span id="step-embed" class="text-slate-500">Embed</span>
-                                <span id="step-sync" class="text-slate-500">Sync</span>
-                            </div>
-                        </div>
-
-                        <button onclick="handleFileUpload()" id="uploadBtn" class="w-full mt-3 py-2.5 px-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 rounded-xl text-xs font-bold transition-all shadow-[0_0_15px_rgba(56,189,248,0.2)] flex items-center justify-center gap-2 cursor-pointer">
-                            <span>Ingest & Index Vector Chunks</span>
-                        </button>
-                        <div id="uploadStatus" class="text-xs mt-2 text-center hidden"></div>
-                    </div>
-
-                    <!-- Knowledge Base Inventory -->
-                    <div class="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col h-[380px] border border-white/10">
-                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/[0.08]">
-                            <h3 class="font-bold text-white text-sm flex items-center gap-2">
-                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                                Knowledge Base
-                            </h3>
-                            <span id="docCountBadge" class="text-xs font-mono font-medium text-slate-400 bg-white/5 border border-white/10 px-2 py-0.5 rounded">0 Docs</span>
-                        </div>
-
-                        <!-- Document List Container -->
-                        <div id="docsList" class="flex-1 overflow-y-auto space-y-2 text-xs pr-1">
-                            <div class="text-slate-500 text-center py-8">Loading document inventory...</div>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="glass-panel border-t border-white/[0.08] py-4 mt-auto relative z-10">
-        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <div>RAG Intelligence Enterprise Portfolio Edition • Render Cloud Production</div>
-            <div class="flex items-center gap-4 font-mono">
-                <a href="/docs" target="_blank" class="hover:text-cyan-400 transition-colors">API Docs (/docs)</a>
-                <span class="text-slate-600">|</span>
-                <a href="/api/health" target="_blank" class="hover:text-cyan-400 transition-colors">System Health (/api/health)</a>
-            </div>
+        <span class="font-semibold text-sm tracking-tight text-zinc-100 truncate">RAG Workspace</span>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div id="authStatusBadge" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-mono border border-white/[0.08] bg-zinc-900/70 text-zinc-400">
+          <span id="authStatusDot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+          <span id="authStatusText">Signed out</span>
         </div>
-    </footer>
+        <button id="logoutBtn" onclick="logout()" class="hidden btn-ghost px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Sign out</button>
+      </div>
+    </div>
+  </header>
 
-    <script>
-        let token = localStorage.getItem('rag_token') || null;
-        let tenantId = localStorage.getItem('rag_tenant_id') || 'default-tenant';
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <section id="loginSection" class="max-w-sm mx-auto mt-14">
+      <div class="panel rounded-xl p-6 sm:p-7">
+        <h1 class="text-lg font-semibold tracking-tight text-zinc-100">Sign in</h1>
+        <p class="text-xs text-zinc-400 mt-1 mb-6">Access your document knowledge base and query console.</p>
+        <div id="loginAlert" class="hidden mb-4 px-3 py-2 rounded-md text-xs font-mono border border-red-500/30 bg-red-500/10 text-red-300"></div>
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label for="loginEmail" class="block text-xs font-medium text-zinc-400 mb-1.5">Email</label>
+            <input type="email" id="loginEmail" required value="admin@enterprise.internal" class="w-full h-9 px-3 rounded-md bg-zinc-950 border border-white/[0.1] text-sm text-zinc-100 focus:outline-none focus:border-zinc-400">
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-medium text-zinc-400 mb-1.5">Password</label>
+            <input type="password" id="loginPassword" required value="EnterpriseAdmin2026!" class="w-full h-9 px-3 rounded-md bg-zinc-950 border border-white/[0.1] text-sm text-zinc-100 focus:outline-none focus:border-zinc-400">
+          </div>
+          <button type="submit" id="loginSubmitBtn" class="btn-primary w-full h-9 rounded-md text-sm font-medium cursor-pointer">Continue</button>
+        </form>
+        <div class="mt-5 pt-4 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono text-zinc-500">
+          <span>admin@enterprise.internal</span><span>default-tenant</span>
+        </div>
+      </div>
+    </section>
 
-        function escapeHtml(text) {
-            if (!text) return '';
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return String(text).replace(/[&<>"']/g, m => map[m]);
+    <section id="workspaceSection" class="hidden space-y-5">
+      <div class="panel rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
+        <div class="px-5 py-3.5"><div class="text-[11px] font-medium text-zinc-400">Documents</div><div id="metricDocs" class="text-2xl font-semibold tracking-tight text-zinc-100 tabular mt-0.5">0</div></div>
+        <div class="px-5 py-3.5"><div class="text-[11px] font-medium text-zinc-400">Vector chunks</div><div id="metricChunks" class="text-2xl font-semibold tracking-tight text-zinc-100 tabular mt-0.5">0</div></div>
+        <div class="px-5 py-3.5"><div class="text-[11px] font-medium text-zinc-400">Embedding model</div><div class="text-sm font-mono text-zinc-200 mt-1.5 truncate">all-MiniLM-L6-v2</div></div>
+        <div class="px-5 py-3.5"><div class="text-[11px] font-medium text-zinc-400">LLM router</div><div id="metricLLM" class="text-sm font-mono text-zinc-200 mt-1.5">Groq / Gemini</div></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 panel rounded-xl flex flex-col h-[calc(100vh-220px)] min-h-[540px] max-h-[760px]">
+          <div class="px-5 py-3 border-b border-white/[0.08] flex items-center justify-between">
+            <div><h2 class="text-sm font-semibold text-zinc-100">Query console</h2><p class="text-[11px] text-zinc-400">Hybrid dense + BM25 search with reranking</p></div>
+            <button onclick="clearChat()" class="btn-ghost px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer">Clear</button>
+          </div>
+          <div id="chatMessages" class="flex-1 overflow-y-auto px-5 py-5 space-y-5 text-sm">
+            <div class="max-w-[85%]"><div class="text-[11px] font-mono text-zinc-500 mb-1">Assistant</div><div class="text-zinc-300 leading-relaxed">Ask a question about the documents in your knowledge base. Answers include source citations and page numbers.</div></div>
+          </div>
+          <div class="p-3.5 border-t border-white/[0.08]">
+            <form onsubmit="submitQuestion(event)" class="flex items-center gap-2">
+              <input type="text" id="chatInput" placeholder="Ask a question about your documents..." class="flex-1 h-10 px-3.5 rounded-lg bg-zinc-950 border border-white/[0.1] text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-400">
+              <button type="submit" id="chatSendBtn" class="btn-primary h-10 px-4 rounded-lg text-sm font-medium shrink-0 inline-flex items-center gap-1.5 cursor-pointer">
+                <span>Send</span><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-5">
+          <div class="panel rounded-xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold text-zinc-100">Upload document</h2>
+              <span class="text-[11px] font-mono text-zinc-500">PDF, TXT, DOCX</span>
+            </div>
+            <label for="fileUploadInput" class="flex flex-col items-center justify-center gap-1.5 px-3 py-5 rounded-lg border border-dashed border-white/[0.14] bg-zinc-950/60 hover:border-white/[0.28] hover:bg-zinc-900/40 transition-colors cursor-pointer text-center">
+              <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span id="selectedFileName" class="text-xs text-zinc-300 font-medium truncate max-w-full">Choose a file</span>
+              <span id="selectedFileMeta" class="text-[11px] text-zinc-500">Max 25 MB</span>
+              <input type="file" id="fileUploadInput" accept=".pdf,.txt,.docx,.md,.csv,.json" class="sr-only" onchange="onFileSelected(this)">
+            </label>
+            <div id="pipelineStepper" class="hidden mt-3.5 p-3 rounded-lg bg-zinc-950 border border-white/[0.08] space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span id="pipelinePhaseText" class="text-zinc-300 truncate pr-2">Preparing...</span>
+                <span id="pipelinePercentText" class="text-zinc-200 tabular shrink-0">0%</span>
+              </div>
+              <div class="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
+                <div id="pipelineProgressBar" class="h-full bg-zinc-100 rounded-full transition-all duration-300" style="width:0%"></div>
+              </div>
+              <div class="grid grid-cols-4 text-[10px] font-mono text-center text-zinc-600">
+                <span id="step-extract">Extract</span><span id="step-chunk">Chunk</span><span id="step-embed">Embed</span><span id="step-sync">Sync</span>
+              </div>
+            </div>
+            <button onclick="handleFileUpload()" id="uploadBtn" class="btn-primary w-full h-9 mt-3.5 rounded-lg text-xs font-medium cursor-pointer">Upload &amp; index</button>
+            <div id="uploadStatus" class="hidden mt-2.5 text-xs font-mono text-left break-words leading-relaxed px-2.5 py-2 rounded-md border"></div>
+          </div>
+
+          <div class="panel rounded-xl flex flex-col max-h-[430px]">
+            <div class="px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-zinc-100">Knowledge Base</h2>
+              <span id="docCountBadge" class="text-[11px] font-mono text-zinc-400 tabular">0 docs</span>
+            </div>
+            <div class="px-3.5 pt-3 pb-2">
+              <input type="text" id="docFilterInput" oninput="renderDocuments()" placeholder="Filter documents..." class="w-full h-8 px-2.5 rounded-md bg-zinc-950 border border-white/[0.08] text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-zinc-500">
+            </div>
+            <div id="docsList" class="flex-1 overflow-y-auto px-3.5 pb-3.5 space-y-1.5 text-xs">
+              <div class="text-zinc-500 text-center py-8 font-mono text-[11px]">Loading...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/[0.06] py-3.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-zinc-500">
+      <span>RAG Workspace</span>
+      <div class="flex items-center gap-4">
+        <a href="/docs" target="_blank" class="hover:text-zinc-300 transition-colors">API Docs</a>
+        <a href="/api/health" target="_blank" class="hover:text-zinc-300 transition-colors">Health</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    let token = localStorage.getItem('rag_token') || null;
+    let tenantId = localStorage.getItem('rag_tenant_id') || 'default-tenant';
+    let cachedDocs = [];
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[m]));
+    }
+    function formatBytes(b) {
+      if (!b) return '0 B';
+      const u = ['B','KB','MB']; let i = 0;
+      while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+      return b.toFixed(i === 0 ? 0 : 1) + ' ' + u[i];
+    }
+    function onFileSelected(input) {
+      const n = document.getElementById('selectedFileName'), m = document.getElementById('selectedFileMeta');
+      if (input.files && input.files.length > 0) { n.innerText = input.files[0].name; m.innerText = formatBytes(input.files[0].size); }
+      else { n.innerText = 'Choose a file'; m.innerText = 'Max 25 MB'; }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (token) { showWorkspace(); loadMetrics(); loadDocuments(); } else { showLogin(); }
+    });
+
+    function showLogin() {
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('workspaceSection').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('authStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-zinc-500';
+      document.getElementById('authStatusText').innerText = 'Signed out';
+    }
+    function showWorkspace() {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('workspaceSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      document.getElementById('authStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      document.getElementById('authStatusText').innerText = tenantId;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      const btn = document.getElementById('loginSubmitBtn'), alertEl = document.getElementById('loginAlert');
+      btn.disabled = true; btn.innerText = 'Signing in...'; alertEl.classList.add('hidden');
+      try {
+        const res = await fetch('/api/auth/token', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({email, password}) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Authentication failed');
+        token = data.access_token; tenantId = data.tenant_id || 'default-tenant';
+        localStorage.setItem('rag_token', token); localStorage.setItem('rag_tenant_id', tenantId);
+        showWorkspace(); loadMetrics(); loadDocuments();
+      } catch (err) {
+        alertEl.classList.remove('hidden'); alertEl.innerText = err.message;
+      } finally { btn.disabled = false; btn.innerText = 'Continue'; }
+    }
+
+    function logout() {
+      localStorage.removeItem('rag_token'); localStorage.removeItem('rag_tenant_id');
+      token = null; cachedDocs = []; showLogin();
+    }
+    async function authFetch(url, options = {}) {
+      const res = await fetch(url, options);
+      if (res.status === 401) { logout(); throw new Error('Session expired. Please sign in again.'); }
+      return res;
+    }
+
+    async function loadMetrics() {
+      try {
+        const res = await authFetch('/api/metrics/summary', { headers: {'Authorization':'Bearer '+token,'X-Tenant-ID':tenantId} });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('metricDocs').innerText = (data.total_documents || 0).toLocaleString();
+          document.getElementById('metricChunks').innerText = (data.total_chunks || 0).toLocaleString();
         }
+      } catch (e) { console.error(e); }
+    }
 
-        /* ReactBits CountUp animation helper */
-        function animateValue(obj, start, end, duration) {
-            let startTimestamp = null;
-            const step = (timestamp) => {
-                if (!startTimestamp) startTimestamp = timestamp;
-                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-                obj.innerText = Math.floor(progress * (end - start) + start);
-                if (progress < 1) {
-                    window.requestAnimationFrame(step);
-                }
-            };
-            window.requestAnimationFrame(step);
-        }
+    async function loadDocuments() {
+      const list = document.getElementById('docsList');
+      try {
+        const res = await authFetch('/api/documents', { headers: {'Authorization':'Bearer '+token,'X-Tenant-ID':tenantId} });
+        if (!res.ok) throw new Error('Failed to load documents');
+        cachedDocs = await res.json();
+        document.getElementById('docCountBadge').innerText = cachedDocs.length + (cachedDocs.length === 1 ? ' doc' : ' docs');
+        renderDocuments();
+      } catch (e) { list.innerHTML = '<div class="text-red-400 text-center py-6 font-mono text-[11px]">Error loading documents.</div>'; }
+    }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            if (token) {
-                showWorkspace();
-                loadMetrics();
-                loadDocuments();
-            } else {
-                showLogin();
-            }
+    function renderDocuments() {
+      const list = document.getElementById('docsList');
+      const filter = (document.getElementById('docFilterInput')?.value || '').trim().toLowerCase();
+      const docs = filter ? cachedDocs.filter(d => (d.filename || '').toLowerCase().includes(filter)) : cachedDocs;
+      if (docs.length === 0) {
+        list.innerHTML = `<div class="text-zinc-500 text-center py-6 font-mono text-[11px]">${filter ? 'No matching documents.' : 'No documents uploaded yet.'}</div>`;
+        return;
+      }
+      list.innerHTML = docs.map(d => {
+        const ok = d.status === 'completed', fail = d.status === 'failed';
+        const dot = ok ? 'bg-emerald-500' : fail ? 'bg-red-500' : 'bg-amber-500';
+        const tc = ok ? 'text-zinc-400' : fail ? 'text-red-400' : 'text-amber-400';
+        const sf = escapeHtml(d.filename), ss = escapeHtml(d.status), sid = escapeHtml(d.id);
+        const jsf = String(d.filename || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const chunks = d.chunk_count ?? d.page_count ?? 0;
+        return `<div class="group px-3 py-2.5 rounded-lg bg-zinc-950/60 border border-white/[0.06] hover:border-white/[0.14] transition-colors">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-medium text-zinc-200 truncate" title="${sf}">${sf}</div>
+              <div class="flex items-center gap-3 mt-1 text-[11px] font-mono ${tc}">
+                <span class="tabular text-zinc-500">${chunks} chunks</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${dot}"></span>${ss}</span>
+              </div>
+            </div>
+            <button onclick="deleteDocument('${sid}','${jsf}',this)" title="Delete document" aria-label="Delete ${sf}" class="shrink-0 p-1.5 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function deleteDocument(docId, filename, btnEl) {
+      if (!confirm('Delete "' + filename + '" from the knowledge base and vector store?')) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.classList.add('opacity-40'); }
+      try {
+        const res = await authFetch('/api/documents/' + encodeURIComponent(docId), {
+          method: 'DELETE',
+          headers: {'Authorization':'Bearer '+token,'X-Tenant-ID':tenantId}
         });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Delete failed');
+        await Promise.all([loadMetrics(), loadDocuments()]);
+      } catch (err) {
+        alert('Error deleting document: ' + err.message);
+        if (btnEl) { btnEl.disabled = false; btnEl.classList.remove('opacity-40'); }
+      }
+    }
 
-        function showLogin() {
-            document.getElementById('loginSection').classList.remove('hidden');
-            document.getElementById('workspaceSection').classList.add('hidden');
-            document.getElementById('logoutBtn').classList.add('hidden');
-            const badge = document.getElementById('authStatusBadge');
-            badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono bg-rose-950/60 text-rose-400 border border-rose-800/60";
-            document.getElementById('authStatusText').innerText = "Not Authenticated";
+    function clearChat() {
+      document.getElementById('chatMessages').innerHTML = `<div class="max-w-[85%]"><div class="text-[11px] font-mono text-zinc-500 mb-1">Assistant</div><div class="text-zinc-300 leading-relaxed">Ask a question about the documents in your knowledge base. Answers include source citations and page numbers.</div></div>`;
+    }
+
+    async function submitQuestion(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput'), q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      const messages = document.getElementById('chatMessages'), sendBtn = document.getElementById('chatSendBtn');
+      sendBtn.disabled = true;
+      messages.innerHTML += `<div class="flex justify-end"><div class="max-w-[80%] px-3.5 py-2.5 rounded-lg bg-zinc-800 border border-white/[0.08] text-zinc-100 leading-relaxed">${escapeHtml(q)}</div></div>`;
+      messages.scrollTop = messages.scrollHeight;
+      const lid = 'loading-' + Date.now();
+      messages.innerHTML += `<div id="${lid}" class="max-w-[85%]"><div class="text-[11px] font-mono text-zinc-500 mb-1">Assistant</div><div class="text-zinc-400 font-mono text-xs animate-pulse">Searching documents...</div></div>`;
+      messages.scrollTop = messages.scrollHeight;
+      try {
+        const res = await authFetch('/api/chat', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json','Authorization':'Bearer '+token,'X-Tenant-ID':tenantId},
+          body: JSON.stringify({query: q, top_k: 4})
+        });
+        const lEl = document.getElementById(lid); if (lEl) lEl.remove();
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Chat request failed');
+        let citHtml = '';
+        if (data.citations && data.citations.length > 0) {
+          citHtml = '<div class="mt-3 pt-2.5 border-t border-white/[0.06] flex flex-wrap gap-1.5">' +
+            data.citations.map(c => `<span class="px-2 py-0.5 rounded bg-zinc-900 border border-white/[0.08] text-[11px] font-mono text-zinc-400 tabular" title="${escapeHtml(c.snippet||'')}">${escapeHtml(c.source||'Unknown')} p.${parseInt(c.page)||1} · ${(parseFloat(c.distance)||0).toFixed(2)}</span>`).join('') +
+            '</div>';
         }
+        messages.innerHTML += `<div class="max-w-[85%]"><div class="text-[11px] font-mono text-zinc-500 mb-1">Assistant</div><div class="text-zinc-200 leading-relaxed whitespace-pre-wrap">${escapeHtml(data.answer || data.response || 'No response received.')}</div>${citHtml}</div>`;
+      } catch (err) {
+        const lEl = document.getElementById(lid); if (lEl) lEl.remove();
+        messages.innerHTML += `<div class="max-w-[85%]"><div class="text-[11px] font-mono text-red-400 mb-1">Error</div><div class="text-red-300 font-mono text-xs px-3 py-2 rounded-md border border-red-500/30 bg-red-500/10">${escapeHtml(err.message)}</div></div>`;
+      } finally { sendBtn.disabled = false; messages.scrollTop = messages.scrollHeight; }
+    }
 
-        function showWorkspace() {
-            document.getElementById('loginSection').classList.add('hidden');
-            document.getElementById('workspaceSection').classList.remove('hidden');
-            document.getElementById('logoutBtn').classList.remove('hidden');
-            const badge = document.getElementById('authStatusBadge');
-            badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-mono bg-emerald-950/60 text-emerald-400 border border-emerald-800/60";
-            document.getElementById('authStatusText').innerText = "Authenticated (" + tenantId + ")";
-        }
+    function setUploadStatus(type, msg) {
+      const el = document.getElementById('uploadStatus');
+      el.className = 'mt-2.5 text-xs font-mono text-left break-words leading-relaxed px-2.5 py-2 rounded-md border ' +
+        (type === 'success' ? 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10'
+         : type === 'error' ? 'text-red-300 border-red-500/30 bg-red-500/10'
+         : 'text-zinc-300 border-white/[0.08] bg-zinc-900');
+      el.innerText = msg;
+    }
+    function setActiveStep(activeId, doneIds = []) {
+      ['step-extract','step-chunk','step-embed','step-sync'].forEach(id => {
+        const el = document.getElementById(id); if (!el) return;
+        el.className = id === activeId ? 'text-zinc-100 font-medium' : doneIds.includes(id) ? 'text-emerald-400' : 'text-zinc-600';
+      });
+    }
 
-        async function handleLogin(e) {
-            e.preventDefault();
-            const email = document.getElementById('loginEmail').value.trim();
-            const password = document.getElementById('loginPassword').value.trim();
-            const btn = document.getElementById('loginSubmitBtn');
-            const alert = document.getElementById('loginAlert');
-
-            btn.disabled = true;
-            btn.innerText = "Authenticating...";
-            alert.className = "hidden";
-
-            try {
-                const res = await fetch('/api/auth/token', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
-                });
-
-                const data = await res.json();
-                if (!res.ok) {
-                    throw new Error(data.detail || "Authentication failed");
+    async function handleFileUpload() {
+      const fileInput = document.getElementById('fileUploadInput');
+      const btn = document.getElementById('uploadBtn');
+      const stepper = document.getElementById('pipelineStepper');
+      const pBar = document.getElementById('pipelineProgressBar');
+      const pText = document.getElementById('pipelinePercentText');
+      const pPhase = document.getElementById('pipelinePhaseText');
+      if (!fileInput.files || fileInput.files.length === 0) { setUploadStatus('error', 'Select a file to upload first.'); return; }
+      const file = fileInput.files[0];
+      if (file.size > 25 * 1024 * 1024) { setUploadStatus('error', 'File exceeds the 25 MB limit.'); return; }
+      const ext = '.' + file.name.split('.').pop().toLowerCase();
+      if (!['.pdf','.txt','.docx','.json','.csv','.md'].includes(ext)) { setUploadStatus('error', 'Unsupported file type. Use PDF, TXT, DOCX, MD, JSON, or CSV.'); return; }
+      const formData = new FormData(); formData.append('file', file);
+      btn.disabled = true; btn.innerText = 'Uploading...';
+      stepper.classList.remove('hidden');
+      pBar.className = 'h-full bg-zinc-100 rounded-full transition-all duration-300'; pBar.style.width = '15%';
+      pText.className = 'text-zinc-200 tabular shrink-0'; pText.innerText = '15%';
+      pPhase.innerText = 'Uploading ' + file.name; setActiveStep('step-extract');
+      setUploadStatus('info', 'Sending file to server...');
+      try {
+        const res = await authFetch('/api/documents/upload', { method: 'POST', headers: {'Authorization':'Bearer '+token,'X-Tenant-ID':tenantId}, body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        const jobId = data.job_id;
+        fileInput.value = ''; onFileSelected(fileInput);
+        let attempts = 0, failCount = 0;
+        const poll = setInterval(async () => {
+          attempts++;
+          try {
+            const jRes = await authFetch('/api/pipeline/jobs', { headers: {'Authorization':'Bearer '+token,'X-Tenant-ID':tenantId} });
+            if (jRes.ok) {
+              const jobs = await jRes.json();
+              const job = jobs.find(j => j.id === jobId);
+              if (job) {
+                const pct = job.progress_percent || 20;
+                pBar.style.width = pct + '%'; pText.innerText = pct + '%';
+                if (pct < 35) { pPhase.innerText = 'Extracting text...'; setActiveStep('step-extract'); }
+                else if (pct < 50) { pPhase.innerText = 'Chunking document...'; setActiveStep('step-chunk',['step-extract']); }
+                else if (pct < 85) { pPhase.innerText = 'Generating embeddings...'; setActiveStep('step-embed',['step-extract','step-chunk']); }
+                else if (pct < 100) { pPhase.innerText = 'Syncing to Qdrant...'; setActiveStep('step-sync',['step-extract','step-chunk','step-embed']); }
+                if (job.status === 'completed') {
+                  clearInterval(poll);
+                  pBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300'; pBar.style.width = '100%';
+                  pText.className = 'text-emerald-400 tabular shrink-0'; pText.innerText = '100%';
+                  pPhase.innerText = 'Indexed'; setActiveStep('',['step-extract','step-chunk','step-embed','step-sync']);
+                  setUploadStatus('success', 'Document indexed successfully.');
+                  btn.disabled = false; btn.innerText = 'Upload & index';
+                  loadMetrics(); loadDocuments();
+                  setTimeout(() => stepper.classList.add('hidden'), 4000);
+                  return;
+                } else if (job.status === 'failed') {
+                  clearInterval(poll);
+                  const errMsg = job.error_message || 'Ingestion error';
+                  const hint = errMsg.toLowerCase().includes('no extractable text') ? ' (Scanned or image-only PDF: upload a text-based PDF, TXT, or DOCX.)' : '';
+                  pBar.className = 'h-full bg-red-500 rounded-full transition-all duration-300'; pBar.style.width = '100%';
+                  pText.className = 'text-red-400 tabular shrink-0'; pText.innerText = 'Failed';
+                  pPhase.innerText = 'Ingestion failed';
+                  setUploadStatus('error', errMsg + hint);
+                  btn.disabled = false; btn.innerText = 'Upload & index';
+                  loadMetrics(); loadDocuments();
+                  return;
                 }
-
-                token = data.access_token;
-                tenantId = data.tenant_id || 'default-tenant';
-                localStorage.setItem('rag_token', token);
-                localStorage.setItem('rag_tenant_id', tenantId);
-
-                showWorkspace();
-                loadMetrics();
-                loadDocuments();
-            } catch (err) {
-                alert.className = "mb-4 p-3 rounded-xl text-xs font-mono bg-rose-950/80 text-rose-300 border border-rose-800/80 block";
-                alert.innerText = "Error: " + err.message;
-            } finally {
-                btn.disabled = false;
-                btn.innerText = "Authenticate Console";
+              }
             }
-        }
-
-        function logout() {
-            localStorage.removeItem('rag_token');
-            localStorage.removeItem('rag_tenant_id');
-            token = null;
-            showLogin();
-        }
-
-        async function authFetch(url, options = {}) {
-            const res = await fetch(url, options);
-            if (res.status === 401) {
-                logout();
-                throw new Error('Session expired. Please sign in again.');
+          } catch (e) {
+            if (++failCount > 10) {
+              clearInterval(poll); setUploadStatus('error', 'Lost connection while checking status.');
+              btn.disabled = false; btn.innerText = 'Upload & index'; return;
             }
-            return res;
-        }
-
-        async function loadMetrics() {
-            try {
-                const res = await authFetch('/api/metrics/summary', {
-                    headers: { 'Authorization': 'Bearer ' + token, 'X-Tenant-ID': tenantId }
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    const docsEl = document.getElementById('metricDocs');
-                    const chunksEl = document.getElementById('metricChunks');
-                    animateValue(docsEl, 0, data.total_documents || 0, 800);
-                    animateValue(chunksEl, 0, data.total_chunks || 0, 1000);
-                }
-            } catch (e) {
-                console.error(e);
-            }
-        }
-
-        async function loadDocuments() {
-            const list = document.getElementById('docsList');
-            try {
-                const res = await authFetch('/api/documents', {
-                    headers: { 'Authorization': 'Bearer ' + token, 'X-Tenant-ID': tenantId }
-                });
-                if (!res.ok) throw new Error('Failed to load documents');
-                const docs = await res.json();
-                document.getElementById('docCountBadge').innerText = docs.length + ' Docs';
-
-                if (docs.length === 0) {
-                    list.innerHTML = '<div class="text-slate-500 text-center py-6 font-mono">No documents indexed yet.</div>';
-                    return;
-                }
-
-                list.innerHTML = docs.map(d => {
-                    const isCompleted = d.status === 'completed';
-                    const isFailed = d.status === 'failed';
-                    const badgeClasses = isCompleted
-                        ? 'text-emerald-400 border-emerald-800/80 bg-emerald-950/60'
-                        : isFailed
-                        ? 'text-rose-400 border-rose-800/80 bg-rose-950/60'
-                        : 'text-amber-400 border-amber-800/80 bg-amber-950/60 animate-pulse';
-                    const safeFilename = escapeHtml(d.filename);
-                    const safeStatus = escapeHtml(d.status);
-                    const safeId = escapeHtml(d.id);
-                    const jsFilename = String(d.filename || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-                    return `
-                    <div class="p-3 bg-slate-900/60 border border-white/[0.08] rounded-xl hover:border-cyan-500/40 transition-all group">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="font-semibold text-slate-100 truncate flex items-center gap-1.5 min-w-0" title="${safeFilename}">
-                                <span class="text-cyan-400 shrink-0">📄</span>
-                                <span class="truncate">${safeFilename}</span>
-                            </div>
-                            <button onclick="deleteDocument('${safeId}', '${jsFilename}', this)" title="Delete document" class="shrink-0 p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/60 transition-all cursor-pointer" aria-label="Delete ${safeFilename}">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                            </button>
-                        </div>
-                        <div class="flex items-center justify-between text-slate-400 text-[11px] mt-1.5 font-mono">
-                            <span>Chunks: ${d.chunk_count ?? d.page_count ?? 1}</span>
-                            <span class="px-2 py-0.5 rounded border ${badgeClasses} text-[10px] font-semibold">${safeStatus}</span>
-                        </div>
-                    </div>
-                `;
-                }).join('');
-            } catch (e) {
-                list.innerHTML = `<div class="text-rose-400 text-center py-4 font-mono">Error loading documents.</div>`;
-            }
-        }
-
-        async function deleteDocument(docId, filename, btnEl) {
-            if (!confirm('Delete "' + filename + '" from the Knowledge Base and vector store?')) {
-                return;
-            }
-            if (btnEl) {
-                btnEl.disabled = true;
-                btnEl.classList.add('opacity-50');
-            }
-            try {
-                const res = await authFetch('/api/documents/' + encodeURIComponent(docId), {
-                    method: 'DELETE',
-                    headers: {
-                        'Authorization': 'Bearer ' + token,
-                        'X-Tenant-ID': tenantId
-                    }
-                });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) {
-                    throw new Error(data.detail || 'Delete failed');
-                }
-                await Promise.all([loadMetrics(), loadDocuments()]);
-            } catch (err) {
-                alert('Error deleting document: ' + err.message);
-                if (btnEl) {
-                    btnEl.disabled = false;
-                    btnEl.classList.remove('opacity-50');
-                }
-            }
-        }
-
-        async function submitQuestion(e) {
-            e.preventDefault();
-            const input = document.getElementById('chatInput');
-            const q = input.value.trim();
-            if (!q) return;
-
-            input.value = '';
-            const messages = document.getElementById('chatMessages');
-            const sendBtn = document.getElementById('chatSendBtn');
-            sendBtn.disabled = true;
-
-            // User Message
-            const safeQuery = escapeHtml(q);
-            messages.innerHTML += `
-                <div class="flex gap-3 justify-end">
-                    <div class="bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-medium rounded-2xl p-4 max-w-[85%] leading-relaxed shadow-sm">
-                        ${safeQuery}
-                    </div>
-                </div>
-            `;
-            messages.scrollTop = messages.scrollHeight;
-
-            // Loading state
-            const loadingId = 'loading-' + Date.now();
-            messages.innerHTML += `
-                <div id="${loadingId}" class="flex gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-600 to-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm border border-white/10">AI</div>
-                    <div class="bg-slate-900/70 border border-white/10 rounded-2xl p-4 text-cyan-400 animate-pulse font-mono text-xs flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                        Retrieving hybrid dense-sparse vector contexts & synthesizing response...
-                    </div>
-                </div>
-            `;
-            messages.scrollTop = messages.scrollHeight;
-
-            try {
-                const res = await authFetch('/api/chat', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + token,
-                        'X-Tenant-ID': tenantId
-                    },
-                    body: JSON.stringify({ query: q, top_k: 4 })
-                });
-
-                document.getElementById(loadingId).remove();
-                const data = await res.json();
-                if (!res.ok) {
-                    throw new Error(data.detail || 'Chat request failed');
-                }
-
-                let citationsHtml = '';
-                if (data.citations && data.citations.length > 0) {
-                    citationsHtml = `
-                        <div class="mt-3 pt-3 border-t border-white/[0.08]">
-                            <div class="text-[10px] font-mono font-semibold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Verified Grounded Citations
-                            </div>
-                            <div class="flex flex-wrap gap-2">
-                                ${data.citations.map(c => {
-                                    const safeSource = escapeHtml(c.source || 'Unknown');
-                                    const safeSnippet = escapeHtml(c.snippet || '');
-                                    const pageNum = parseInt(c.page) || 1;
-                                    const scoreVal = (parseFloat(c.distance) || 0).toFixed(3);
-                                    return `
-                                    <span class="px-2.5 py-1 bg-slate-950/80 border border-cyan-500/30 rounded-lg text-[11px] font-mono text-cyan-300 hover:border-cyan-400 transition-all" title="${safeSnippet}">
-                                        📄 ${safeSource} · p.${pageNum} <span class="text-slate-500">|</span> <span class="text-emerald-400">Score: ${scoreVal}</span>
-                                    </span>
-                                `;
-                                }).join('')}
-                            </div>
-                        </div>
-                    `;
-                }
-
-                const rawReplyText = data.answer || data.response || "No response received.";
-                const safeReplyText = escapeHtml(rawReplyText);
-                messages.innerHTML += `
-                    <div class="flex gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-600 to-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm border border-white/10">AI</div>
-                        <div class="bg-slate-900/70 border border-white/10 rounded-2xl p-4 text-slate-200 max-w-[85%] leading-relaxed shadow-sm">
-                            <div class="whitespace-pre-wrap">${safeReplyText}</div>
-                            ${citationsHtml}
-                        </div>
-                    </div>
-                `;
-            } catch (err) {
-                const loadingEl = document.getElementById(loadingId);
-                if (loadingEl) loadingEl.remove();
-                messages.innerHTML += `
-                    <div class="flex gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center font-bold text-xs shrink-0">!</div>
-                        <div class="bg-rose-950/60 border border-rose-800/80 rounded-2xl p-4 text-rose-300 max-w-[85%] text-xs font-mono">
-                            Error querying RAG: ${err.message}
-                        </div>
-                    </div>
-                `;
-            } finally {
-                sendBtn.disabled = false;
-                messages.scrollTop = messages.scrollHeight;
-                const allMsgs = messages.querySelectorAll(':scope > div');
-                if (allMsgs.length > 20) {
-                    for (let i = 0; i < allMsgs.length - 20; i++) {
-                        allMsgs[i].remove();
-                    }
-                }
-            }
-        }
-
-        async function handleFileUpload() {
-            const fileInput = document.getElementById('fileUploadInput');
-            const statusDiv = document.getElementById('uploadStatus');
-            const btn = document.getElementById('uploadBtn');
-            const stepper = document.getElementById('pipelineStepper');
-            const pBar = document.getElementById('pipelineProgressBar');
-            const pText = document.getElementById('pipelinePercentText');
-            const pPhase = document.getElementById('pipelinePhaseText');
-
-            if (!fileInput.files || fileInput.files.length === 0) {
-                alert('Please select a file to upload.');
-                return;
-            }
-
-            const file = fileInput.files[0];
-            const MAX_SIZE = 25 * 1024 * 1024; // 25MB
-            if (file.size > MAX_SIZE) {
-                alert('File is too large. Maximum size is 25MB.');
-                return;
-            }
-            const allowedExts = ['.pdf', '.txt', '.docx', '.json', '.csv'];
-            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
-            if (!allowedExts.includes(fileExt)) {
-                alert('Unsupported file type. Allowed: PDF, TXT, DOCX, JSON, CSV');
-                return;
-            }
-
-            const formData = new FormData();
-            formData.append('file', file);
-
-            btn.disabled = true;
-            btn.innerText = "Ingestion Underway...";
-            stepper.classList.remove('hidden');
-            pBar.className = 'h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all duration-500';
-            pBar.style.width = '20%';
-            pText.className = 'text-cyan-400 font-bold';
-            pText.innerText = '20%';
-            pPhase.innerText = '1. Parsing ' + file.name + ' (PyMuPDF)...';
-
-            statusDiv.className = "text-xs mt-2 text-center text-cyan-400 font-mono block";
-            statusDiv.innerText = "Transmitting to neural gateway...";
-
-            try {
-                const res = await authFetch('/api/documents/upload', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': 'Bearer ' + token,
-                        'X-Tenant-ID': tenantId
-                    },
-                    body: formData
-                });
-
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || 'Upload failed');
-
-                const jobId = data.job_id;
-                fileInput.value = '';
-
-                let attempts = 0;
-                let failCount = 0;
-                const pollInterval = setInterval(async () => {
-                    attempts++;
-                    try {
-                        const jRes = await authFetch('/api/pipeline/jobs', {
-                            headers: { 'Authorization': 'Bearer ' + token, 'X-Tenant-ID': tenantId }
-                        });
-                        if (jRes.ok) {
-                            const jobs = await jRes.json();
-                            const currentJob = jobs.find(j => j.id === jobId);
-                            if (currentJob) {
-                                const pct = currentJob.progress_percent || 20;
-                                pBar.style.width = pct + '%';
-                                pText.innerText = pct + '%';
-
-                                const defaultStepClass = 'text-slate-500 font-normal';
-                                document.getElementById('step-extract').className = defaultStepClass;
-                                document.getElementById('step-chunk').className = defaultStepClass;
-                                document.getElementById('step-embed').className = defaultStepClass;
-                                document.getElementById('step-sync').className = defaultStepClass;
-
-                                if (pct < 35) {
-                                    pPhase.innerText = '1. Parsing & Structure Extraction...';
-                                    document.getElementById('step-extract').className = 'text-cyan-400 font-bold';
-                                } else if (pct >= 35 && pct < 50) {
-                                    pPhase.innerText = '2. Recursive Text Chunking (1000 char windows)...';
-                                    document.getElementById('step-extract').className = 'text-emerald-400 font-normal';
-                                    document.getElementById('step-chunk').className = 'text-cyan-400 font-bold';
-                                } else if (pct >= 50 && pct < 85) {
-                                    pPhase.innerText = '3. Zero-RAM Serverless Vector Embedding (384-dim)...';
-                                    document.getElementById('step-extract').className = 'text-emerald-400 font-normal';
-                                    document.getElementById('step-chunk').className = 'text-emerald-400 font-normal';
-                                    document.getElementById('step-embed').className = 'text-cyan-400 font-bold';
-                                } else if (pct >= 85 && pct < 100) {
-                                    pPhase.innerText = '4. Synchronizing to Qdrant Cloud Index...';
-                                    document.getElementById('step-extract').className = 'text-emerald-400 font-normal';
-                                    document.getElementById('step-chunk').className = 'text-emerald-400 font-normal';
-                                    document.getElementById('step-embed').className = 'text-emerald-400 font-normal';
-                                    document.getElementById('step-sync').className = 'text-cyan-400 font-bold';
-                                }
-
-                                if (currentJob.status === 'completed') {
-                                    clearInterval(pollInterval);
-                                    pBar.style.width = '100%';
-                                    pText.innerText = '100%';
-                                    pPhase.innerText = '4. Vector Synced to Qdrant Cloud ✓';
-                                    document.getElementById('step-extract').className = 'text-emerald-400 font-normal';
-                                    document.getElementById('step-chunk').className = 'text-emerald-400 font-normal';
-                                    document.getElementById('step-embed').className = 'text-emerald-400 font-normal';
-                                    document.getElementById('step-sync').className = 'text-emerald-400 font-bold';
-
-                                    statusDiv.className = "text-xs mt-2 text-center text-emerald-400 font-mono block";
-                                    statusDiv.innerText = "✓ Document fully indexed into knowledge graph!";
-                                    btn.disabled = false;
-                                    btn.innerText = "Ingest & Index Vector Chunks";
-                                    loadMetrics();
-                                    loadDocuments();
-                                    setTimeout(() => { stepper.classList.add('hidden'); statusDiv.classList.add('hidden'); }, 5000);
-                                    return;
-                                } else if (currentJob.status === 'failed') {
-                                    clearInterval(pollInterval);
-                                    const errMsg = currentJob.error_message || 'Ingestion error';
-                                    const hint = errMsg.toLowerCase().includes('no extractable text')
-                                        ? ' (Scanned or image-only PDF: please upload a text-based PDF, TXT, or DOCX.)'
-                                        : '';
-                                    pBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
-                                    pBar.style.width = '100%';
-                                    pText.className = 'text-rose-400 font-bold';
-                                    pText.innerText = 'Failed';
-                                    pPhase.innerText = 'Ingestion stopped due to error';
-                                    statusDiv.className = "text-xs mt-2 text-center text-rose-400 font-mono block";
-                                    statusDiv.innerText = "Failed: " + errMsg + hint;
-                                    btn.disabled = false;
-                                    btn.innerText = "Ingest & Index Vector Chunks";
-                                    loadMetrics();
-                                    loadDocuments();
-                                    return;
-                                }
-                            }
-                        }
-                    } catch (e) {
-                        failCount++;
-                        console.error("Poll error:", e);
-                        if (failCount > 10) {
-                            clearInterval(pollInterval);
-                            statusDiv.className = "text-xs mt-2 text-center text-rose-400 font-mono block";
-                            statusDiv.innerText = "Network polling timeout.";
-                            btn.disabled = false;
-                            btn.innerText = "Ingest & Index Vector Chunks";
-                            return;
-                        }
-                    }
-
-                    if (attempts > 600) {
-                        clearInterval(pollInterval);
-                        btn.disabled = false;
-                        btn.innerText = "Ingest & Index Vector Chunks";
-                        loadMetrics();
-                        loadDocuments();
-                    }
-                }, 2000);
-
-            } catch (err) {
-                statusDiv.className = "text-xs mt-2 text-center text-rose-400 font-mono block";
-                statusDiv.innerText = "Error: " + err.message;
-                btn.disabled = false;
-                btn.innerText = "Ingest & Index Vector Chunks";
-            }
-        }
-    </script>
+          }
+          if (attempts > 600) { clearInterval(poll); btn.disabled = false; btn.innerText = 'Upload & index'; loadMetrics(); loadDocuments(); }
+        }, 2000);
+      } catch (err) {
+        pBar.className = 'h-full bg-red-500 rounded-full transition-all duration-300';
+        pText.className = 'text-red-400 tabular shrink-0'; pText.innerText = 'Failed';
+        pPhase.innerText = 'Upload failed';
+        setUploadStatus('error', err.message);
+        btn.disabled = false; btn.innerText = 'Upload & index';
+      }
+    }
+  </script>
 </body>
 </html>

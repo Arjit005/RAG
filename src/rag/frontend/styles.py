@@ -1,132 +1,172 @@
-"""
-Centralized design tokens and global CSS styles for the Premium Light design system.
-Adheres strictly to enterprise SaaS guidelines:
-- Canvas: #F7F9FC
-- Surface: #FFFFFF
-- Sidebar: #F1F5F9
-- Text Primary: #172B4D
-- Text Secondary: #64748B
-- Primary Action: #2563EB
-- Primary Hover: #1D4ED8
-- Borders: #E2E8F0
-- Semantic Status: Success #16A34A, Warning #D97706, Error #DC2626, Info #0284C7
+﻿"""
+Centralized design tokens and global CSS for the RAG Intelligence workspace.
+Visual direction: flat, editorial developer tool (warm neutral paper canvas,
+hairline borders, tabular monospace metrics, dot-indicator statuses, zero
+generic SaaS shadows or pastel rainbow pills).
 """
 
 GLOBAL_CSS = """
 <style>
-/* CSS Reset and Font Stack */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --surface-subtle: #F1F0EC;
+    --sidebar-bg: #EFECE6;
+
+    --ink: #141413;
+    --ink-secondary: #4A4A45;
+    --muted: #6F6E68;
+
+    --border: #E2E0D8;
+    --border-strong: #CAC7BC;
+
+    --accent: #141413;
+    --accent-hover: #2C2C29;
+    --accent-ink: #FFFFFF;
+
+    --success: #1F6F43;
+    --warning: #9A5B13;
+    --error: #A62626;
+    --info: #1E4E79;
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+
+    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
 
 html, body, [class*="css"] {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: #172B4D;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Background canvas */
+/* Canvas & Sidebar */
 .stApp {
-    background-color: #F7F9FC;
+    background-color: var(--bg);
 }
 
-/* Sidebar styling */
 [data-testid="stSidebar"] {
-    background-color: #F1F5F9;
-    border-right: 1px solid #E2E8F0;
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
 }
 
 [data-testid="stSidebar"] hr {
     margin: 1rem 0;
-    border-color: #E2E8F0;
+    border-color: var(--border);
 }
 
-/* Global Card Container */
-.enterprise-card {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 10px;
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-.enterprise-card:hover {
-    border-color: #CBD5E1;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-}
-
-/* Headers */
+/* Typography Hierarchy */
 .page-title {
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: #172B4D;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--ink);
     margin-bottom: 0.25rem;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
 }
 
 .page-subtitle {
-    font-size: 0.95rem;
-    color: #64748B;
-    margin-bottom: 1.5rem;
-    line-height: 1.4;
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin-bottom: 1.75rem;
+    line-height: 1.5;
+    max-width: 65ch;
 }
 
 .section-title {
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     font-weight: 600;
-    color: #172B4D;
-    margin-top: 1rem;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    margin-top: 1.25rem;
     margin-bottom: 0.75rem;
 }
 
-/* Badges */
+/* Flat Editorial Container (replaces heavy shadowed card boxes) */
+.enterprise-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.15rem 1.35rem;
+    margin-bottom: 0.85rem;
+    transition: border-color 150ms ease-out;
+}
+
+.enterprise-card:hover {
+    border-color: var(--border-strong);
+}
+
+/* Minimal Dot-Indicator Status Badges */
 .status-badge {
     display: inline-flex;
     align-items: center;
-    padding: 0.2rem 0.55rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    border-radius: 6px;
+    gap: 0.4rem;
+    padding: 0.2rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-subtle);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border);
     line-height: 1;
 }
 
+.status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--muted);
+    flex-shrink: 0;
+}
+
 .badge-success {
-    background-color: #DCFCE7;
-    color: #166534;
-    border: 1px solid #BBF7D0;
+    color: var(--ink);
+}
+.badge-success::before {
+    background-color: var(--success);
 }
 
 .badge-warning {
-    background-color: #FEF3C7;
-    color: #92400E;
-    border: 1px solid #FDE68A;
+    color: var(--ink);
+}
+.badge-warning::before {
+    background-color: var(--warning);
 }
 
 .badge-error {
-    background-color: #FEE2E2;
-    color: #991B1B;
-    border: 1px solid #FECACA;
+    color: var(--ink);
+}
+.badge-error::before {
+    background-color: var(--error);
 }
 
 .badge-info {
-    background-color: #E0F2FE;
-    color: #075985;
-    border: 1px solid #BAE6FD;
+    color: var(--ink);
+}
+.badge-info::before {
+    background-color: var(--info);
 }
 
 .badge-neutral {
-    background-color: #F1F5F9;
-    color: #475569;
-    border: 1px solid #E2E8F0;
+    color: var(--muted);
 }
 
-/* Citation & Evidence Card */
+/* Citation & Evidence Block */
 .citation-box {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-left: 4px solid #2563EB;
-    border-radius: 8px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--ink);
+    border-radius: var(--radius-sm);
     padding: 0.85rem 1rem;
-    margin-bottom: 0.75rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    margin-bottom: 0.65rem;
 }
 
 .citation-header {
@@ -134,132 +174,139 @@ html, body, [class*="css"] {
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
 }
 
 .citation-snippet {
-    font-size: 0.88rem;
-    color: #334155;
-    line-height: 1.5;
-    background-color: #F8FAFC;
-    padding: 0.5rem 0.75rem;
-    border-radius: 6px;
-    border: 1px solid #EDF2F7;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+    background-color: var(--bg);
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
     margin-top: 0.4rem;
+    max-width: 72ch;
 }
 
-/* KPI / Metric Cards */
+/* KPI / Metrics — hairline top divider, tabular monospace values */
 .kpi-container {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 10px;
-    padding: 1rem 1.25rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    background-color: transparent;
+    border-top: 1px solid var(--border-strong);
+    padding: 0.85rem 0 0.5rem 0;
 }
 
 .kpi-label {
-    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     font-weight: 500;
-    color: #64748B;
+    color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.25rem;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.35rem;
 }
 
 .kpi-value {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: #172B4D;
+    font-family: var(--font-mono);
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
     line-height: 1.1;
+    letter-spacing: -0.03em;
 }
 
 .kpi-subtitle {
     font-size: 0.8rem;
-    color: #64748B;
+    color: var(--muted);
     margin-top: 0.35rem;
 }
 
-/* Empty State Box */
+/* Empty State */
 .empty-state {
     text-align: center;
     padding: 2.5rem 1.5rem;
-    background-color: #FFFFFF;
-    border: 1px dashed #CBD5E1;
-    border-radius: 10px;
+    background-color: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
     margin: 1rem 0;
 }
 
 .empty-state-icon {
-    font-size: 2.2rem;
-    color: #94A3B8;
+    font-size: 1.75rem;
+    color: var(--muted);
     margin-bottom: 0.5rem;
 }
 
 .empty-state-title {
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 600;
-    color: #172B4D;
+    color: var(--ink);
     margin-bottom: 0.25rem;
 }
 
 .empty-state-desc {
-    font-size: 0.9rem;
-    color: #64748B;
+    font-size: 0.88rem;
+    color: var(--muted);
     max-width: 420px;
     margin: 0 auto 1rem auto;
+    line-height: 1.5;
 }
 
-/* Upload Dropzone Styling (Phase F4.1) */
+/* Upload Dropzone */
 .upload-dropzone-header {
-    border: 2px dashed #CBD5E1;
-    border-radius: 12px;
-    background-color: #FFFFFF;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
     padding: 2rem 1.5rem;
     text-align: center;
     margin-bottom: 1rem;
-    transition: all 0.2s ease-in-out;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
 
 .upload-dropzone-header:hover {
-    border-color: #2563EB;
-    background-color: #F8FAFC;
+    border-color: var(--ink);
+    background-color: var(--surface-subtle);
 }
 
 .upload-dropzone-icon {
-    font-size: 2.75rem;
-    color: #2563EB;
+    font-size: 2rem;
+    color: var(--ink);
     margin-bottom: 0.5rem;
     line-height: 1;
 }
 
 .upload-dropzone-title {
-    font-size: 1.15rem;
+    font-size: 1rem;
     font-weight: 600;
-    color: #172B4D;
+    color: var(--ink);
     margin-bottom: 0.25rem;
 }
 
 .upload-dropzone-subtitle {
-    font-size: 0.875rem;
-    color: #64748B;
+    font-size: 0.86rem;
+    color: var(--muted);
     margin-bottom: 0.5rem;
 }
 
 .upload-dropzone-specs {
-    font-size: 0.775rem;
-    color: #94A3B8;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--muted);
     display: flex;
     justify-content: center;
     gap: 1rem;
     margin-top: 0.5rem;
 }
 
-/* File Staging Card */
+/* File Staging Row */
 .staged-file-card {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 8px;
-    padding: 0.85rem 1rem;
-    margin-bottom: 0.5rem;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.45rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -272,40 +319,49 @@ html, body, [class*="css"] {
 }
 
 .staged-file-name {
-    font-weight: 600;
-    color: #172B4D;
-    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink);
+    font-size: 0.88rem;
 }
 
 .staged-file-meta {
-    font-size: 0.8rem;
-    color: #64748B;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
 }
 
-/* Button & Input styling refinements */
+/* Buttons */
 button[kind="primary"] {
-    background-color: #2563EB !important;
-    border-color: #2563EB !important;
-    color: #FFFFFF !important;
-    border-radius: 8px !important;
-    font-weight: 600 !important;
+    background-color: var(--accent) !important;
+    border: 1px solid var(--accent) !important;
+    color: var(--accent-ink) !important;
+    border-radius: var(--radius-sm) !important;
+    font-weight: 500 !important;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 120ms ease-out !important;
 }
 
 button[kind="primary"]:hover {
-    background-color: #1D4ED8 !important;
-    border-color: #1D4ED8 !important;
+    background-color: var(--accent-hover) !important;
+    border-color: var(--accent-hover) !important;
+}
+
+button[kind="primary"]:active {
+    transform: scale(0.98) !important;
 }
 
 button[kind="secondary"] {
-    background-color: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    color: #172B4D !important;
-    border-radius: 8px !important;
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--ink) !important;
+    border-radius: var(--radius-sm) !important;
+    font-weight: 500 !important;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out !important;
 }
 
 button[kind="secondary"]:hover {
-    background-color: #F8FAFC !important;
-    border-color: #CBD5E1 !important;
+    background-color: var(--surface-subtle) !important;
+    border-color: var(--border-strong) !important;
 }
 </style>
 """

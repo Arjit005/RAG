@@ -1,14 +1,16 @@
+import os
 import sys
 import uuid
-# Mock uuid_utils to bypass Windows AppLocker/WDAC DLL block
-class CompatMock:
-    @staticmethod
-    def uuid7():
-        return uuid.uuid4()
-class UUIDUtilsMock:
-    compat = CompatMock()
-sys.modules['uuid_utils'] = UUIDUtilsMock()
-sys.modules['uuid_utils.compat'] = CompatMock()
+# Mock uuid_utils only on Windows to bypass AppLocker/WDAC DLL block
+if os.name == 'nt':
+    class CompatMock:
+        @staticmethod
+        def uuid7():
+            return uuid.uuid4()
+    class UUIDUtilsMock:
+        compat = CompatMock()
+    sys.modules.setdefault('uuid_utils', UUIDUtilsMock())
+    sys.modules.setdefault('uuid_utils.compat', CompatMock())
 
 from pathlib import Path
 import os
@@ -90,7 +92,7 @@ class RAGSearch:
                     if tenant_id is not None:
                         raise TypeError("Underlying vector store does not support tenant-scoped queries; rejecting unscoped multi-tenant search.")
                     results = self.vectorstore.query(query, top_k=top_k, use_hybrid=use_hybrid, use_rerank=use_rerank)
-            except (ValueError, TypeError):
+            except ValueError:
                 results = self.vectorstore.query(query, top_k=top_k, use_hybrid=use_hybrid, use_rerank=use_rerank, tenant_id=tenant_id)
         else:
             results = []
@@ -299,7 +301,7 @@ Detailed Answer:"""
                     if tenant_id is not None:
                         raise TypeError("Underlying vector store does not support tenant-scoped queries; rejecting unscoped multi-tenant search.")
                     results = self.vectorstore.query(query, top_k=top_k, use_hybrid=use_hybrid, use_rerank=use_rerank)
-            except (ValueError, TypeError):
+            except ValueError:
                 results = self.vectorstore.query(query, top_k=top_k, use_hybrid=use_hybrid, use_rerank=use_rerank, tenant_id=tenant_id)
         else:
             results = []

@@ -20,6 +20,7 @@ import time
 import logging
 from enum import Enum
 from typing import List, Dict, Any, Optional, Iterator, Generator
+from collections import deque
 from dataclasses import dataclass, field
 import requests
 from dotenv import load_dotenv
@@ -156,7 +157,7 @@ class ModelRouter:
         self.key_rotation_index: Dict[ProviderType, int] = {
             p: 0 for p in ProviderType
         }
-        self.execution_audit_log: List[Dict[str, Any]] = []
+        self.execution_audit_log: deque = deque(maxlen=1000)
 
     def get_provider_keys(self, provider: ProviderType) -> List[str]:
         """Discovers all configured API keys for a provider (e.g. GEMINI_API_KEY, GEMINI_API_KEY_2)."""

@@ -54,19 +54,47 @@ def render_knowledge_base():
                     icon="📁"
                 )
             else:
-                formatted_docs = []
                 for d in docs:
-                    formatted_docs.append({
-                        "Document ID": d["id"][:12] + "...",
-                        "Filename": d["filename"],
-                        "Type": d["file_type"].upper(),
-                        "Pages": d["page_count"],
-                        "Chunks": d["chunk_count"],
-                        "Status": d["status"].upper(),
-                        "Uploaded At": d["created_at"][:19].replace("T", " ")
-                    })
-                st.dataframe(formatted_docs, use_container_width=True)
-                st.caption(f"Showing {len(formatted_docs)} document(s) for tenant `{tenant_id}`.")
+                    doc_id = d["id"]
+                    row_col, del_col = st.columns([5, 1])
+                    with row_col:
+                        st.markdown(
+                            f"""
+                            <div class="staged-file-card">
+                                <div class="staged-file-info">
+                                    <div>
+                                        <div class="staged-file-name">{d["filename"]}</div>
+                                        <div class="staged-file-meta">
+                                            {d["file_type"].upper()} · {d["page_count"]} page(s) · {d["chunk_count"]} chunk(s) · {d["status"].upper()} · {d["created_at"][:19].replace("T", " ")}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                    with del_col:
+                        if st.button("Delete", key=f"inv_del_btn_{doc_id}", type="secondary", use_container_width=True):
+                            st.session_state[f"inv_confirm_delete_{doc_id}"] = True
+
+                    if st.session_state.get(f"inv_confirm_delete_{doc_id}"):
+                        st.warning(f"Delete **{d['filename']}** and all associated vectors permanently?")
+                        c_yes, c_no, _ = st.columns([1.2, 1, 3])
+                        with c_yes:
+                            if st.button("Yes, Delete", key=f"inv_yes_{doc_id}", type="primary", use_container_width=True):
+                                try:
+                                    client.delete_document(doc_id, tenant_id=tenant_id)
+                                    st.success(f"Deleted {d['filename']}.")
+                                    st.session_state.pop(f"inv_confirm_delete_{doc_id}", None)
+                                    st.rerun()
+                                except APIClientError as e:
+                                    st.error(f"Deletion failed: {e}")
+                        with c_no:
+                            if st.button("Cancel", key=f"inv_no_{doc_id}", use_container_width=True):
+                                st.session_state.pop(f"inv_confirm_delete_{doc_id}", None)
+                                st.rerun()
+
+                st.caption(f"Showing {len(docs)} document(s) for tenant `{tenant_id}`.")
         except ServiceUnavailableError:
             st.error("FastAPI backend is currently offline. Please ensure the API service is running on port 8000.")
         except APIClientError as e:

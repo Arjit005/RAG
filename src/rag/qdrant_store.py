@@ -39,15 +39,14 @@ class QdrantVectorStore(BaseVectorStore):
         self.vector_size = vector_size
         self._embedding_pipeline = None
         self._ranker = None
+        self._bm25_cache: Dict[str, Any] = {}
 
         # Connection strategy: URL/Host/Port or embedded local directory/in-memory
         env = os.getenv("ENV", os.getenv("ENVIRONMENT", "development")).lower()
-        DEMO_CLUSTER_URL = "https://6f3fe541-7e22-40bc-9792-b8a55f98ffb7.eu-central-1-0.aws.cloud.qdrant.io:6333"
         raw_url = url or os.getenv("QDRANT_URL") or os.getenv("QDRANT_ENDPOINT")
-        if not raw_url or "cloud.qdrant.io/accounts" in raw_url:
-            qdrant_url = DEMO_CLUSTER_URL
-        else:
-            qdrant_url = raw_url
+        if raw_url and "cloud.qdrant.io/accounts" in raw_url:
+            raise ValueError("QDRANT_URL must be a Qdrant cluster endpoint URL, not a console/accounts URL.")
+        qdrant_url = raw_url or None
 
         qdrant_api_key = api_key or os.getenv("QDRANT_API_KEY")
         if qdrant_api_key:
@@ -161,6 +160,7 @@ class QdrantVectorStore(BaseVectorStore):
             collection_name=self.collection_name,
             points=points
         )
+        self._bm25_cache.pop(tenant_id or "__all__", None)
         return point_ids
 
     def search(
@@ -207,35 +207,41 @@ class QdrantVectorStore(BaseVectorStore):
             filters=filters
         )
 
-        # Build sparse scoring over candidate space with complete pagination
-        q_filter = self._build_filter(tenant_id, filters)
-        all_points = []
-        next_offset = None
+        # Use cached BM25 index per tenant/filter to avoid re-scrolling the full collection on every query
+        cache_key = tenant_id or "__all__"
+        if not filters and cache_key in self._bm25_cache:
+            point_ids, bm25, payload_map = self._bm25_cache[cache_key]
+        else:
+            q_filter = self._build_filter(tenant_id, filters)
+            all_points = []
+            next_offset = None
 
-        while True:
-            scroll_res, next_offset = self.client.scroll(
-                collection_name=self.collection_name,
-                scroll_filter=q_filter,
-                limit=1000,
-                offset=next_offset,
-                with_payload=True
-            )
-            all_points.extend(scroll_res)
-            if next_offset is None or not scroll_res:
-                break
-        if not all_points:
-            return []
+            while True:
+                scroll_res, next_offset = self.client.scroll(
+                    collection_name=self.collection_name,
+                    scroll_filter=q_filter,
+                    limit=1000,
+                    offset=next_offset,
+                    with_payload=True
+                )
+                all_points.extend(scroll_res)
+                if next_offset is None or not scroll_res:
+                    break
+            if not all_points:
+                return []
 
-        tokenized_corpus = [p.payload.get("text", "").lower().split() for p in all_points]
-        point_ids = [str(p.id) for p in all_points]
-        bm25 = BM25Okapi(tokenized_corpus)
+            tokenized_corpus = [p.payload.get("text", "").lower().split() for p in all_points]
+            point_ids = [str(p.id) for p in all_points]
+            bm25 = BM25Okapi(tokenized_corpus)
+            payload_map = {str(p.id): p.payload for p in all_points}
+            if not filters:
+                self._bm25_cache[cache_key] = (point_ids, bm25, payload_map)
 
         tokenized_query = query_text.lower().split()
         bm25_scores = bm25.get_scores(tokenized_query)
         sparse_top_indices = np.argsort(bm25_scores)[::-1][:fetch_k]
 
         rrf_scores = {}
-        payload_map = {str(p.id): p.payload for p in all_points}
 
         for rank, res in enumerate(dense_results):
             pid = res["index"]
@@ -276,6 +282,10 @@ class QdrantVectorStore(BaseVectorStore):
                 filter=qmodels.Filter(must=conditions)
             )
         )
+        if tenant_id:
+            self._bm25_cache.pop(tenant_id, None)
+        else:
+            self._bm25_cache.clear()
         return True
 
     @property
